@@ -31,6 +31,8 @@ All notable changes to AgentWatch are documented in this file.
   `-e NAME=https://example.com/hook/…`.
 - A key stored in an MCP file isn't reported as a finding of its own. In connector files this also
   happens when its name has something before `API_KEY`, such as `OPENAI_API_KEY`.
+- The automated code audits last ran in early August 2026, before 0.1.0. The changes in 0.1.1 were
+  reviewed and tested instead.
 
 ## [0.1.0] - 2026-08-14
 
