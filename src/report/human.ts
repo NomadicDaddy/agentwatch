@@ -176,7 +176,7 @@ function renderLocation(finding: Finding): string {
 }
 
 function renderFinding(finding: Finding, lines: string[]): void {
-	lines.push(`  [${padSeverity(finding.severity)}] ${finding.title}`);
+	lines.push(`  [${padSeverity(finding.severity)}] ${maskSecrets(finding.title)}`);
 	lines.push(`      Rule:     ${finding.ruleId}`);
 	lines.push(`      Agent:    ${finding.source.agent}`);
 	lines.push(`      Location: ${renderLocation(finding)}`);

@@ -121,7 +121,7 @@ function toJsonFinding(finding: Finding): JsonFinding {
 	return {
 		confidence: finding.confidence,
 		group: finding.group,
-		id: finding.id,
+		id: maskSecrets(finding.id),
 		ruleId: finding.ruleId,
 		score: finding.score,
 		severity: finding.severity,
@@ -131,7 +131,7 @@ function toJsonFinding(finding: Finding): JsonFinding {
 			customPath: finding.source.customPath === true,
 			root: maskSecrets(finding.source.root),
 		},
-		title: finding.title,
+		title: maskSecrets(finding.title),
 		...(finding.file !== undefined ? { file: maskSecrets(finding.file) } : {}),
 		...(finding.line !== undefined ? { line: finding.line } : {}),
 		...(finding.evidence !== undefined && finding.evidence.length > 0

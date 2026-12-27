@@ -25,6 +25,7 @@
 
 import type { Artifact, Finding, Rule, RuleContext } from './types.ts';
 
+import { quoteLine } from './line-patterns.ts';
 import { computeScore, computeSeverity, Signal } from './scoring.ts';
 
 type Launcher = 'bunx' | 'npx' | 'pipx' | 'uvx';
@@ -184,7 +185,7 @@ function findInlineMatches(content: string): Match[] {
 			if (seen.has(key)) continue;
 			seen.add(key);
 			matches.push({
-				evidence: line.trim().slice(0, 240),
+				evidence: quoteLine(line),
 				launcher,
 				line: i + 1,
 				target,
@@ -229,7 +230,7 @@ function findTomlMatches(content: string): Match[] {
 			if (seen.has(key)) break;
 			seen.add(key);
 			matches.push({
-				evidence: candidate.trim().slice(0, 240),
+				evidence: quoteLine(candidate),
 				launcher,
 				line: j + 1,
 				target,
@@ -255,7 +256,7 @@ function buildFinding(artifact: Artifact, match: Match): Finding {
 		evidence: `[${match.launcher}] ${match.evidence}`,
 		file: artifact.path,
 		group: 'local-execution-bridges',
-		id: `agent.unpinned-execution-bridge:${artifact.path}:${match.launcher}:${match.target}:${match.line}`,
+		id: `agent.unpinned-execution-bridge:${artifact.path}:${match.launcher}:${match.line}:${match.target}`,
 		line: match.line,
 		recommendation: RECOMMENDATION,
 		ruleId: 'agent.unpinned-execution-bridge',

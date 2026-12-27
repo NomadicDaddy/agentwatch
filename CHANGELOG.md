@@ -2,6 +2,24 @@
 
 All notable changes to AgentWatch are documented in this file.
 
+## [0.1.1] - 2026-12-27
+
+### Security
+
+- Reports no longer show values from `env` blocks. Version 0.1.0 could print them in full when they
+  sat on a line that a finding quoted, for example an address with a key in it.
+- Reports hide passwords and parameter values in every address, such as the key in
+  `https://example.com/mcp?key=…`. Version 0.1.0 printed most of these in full, and JSON reports
+  also repeated some addresses in a finding's `id`.
+- If you passed on a report made with 0.1.0, look through it, and replace any key it shows.
+
+### Changed
+
+- In JSON reports, the `id` of findings about launchers and install addresses now has the line number
+  before the package or address.
+- The README no longer promises that secrets are never printed. Masking goes by known forms, so look
+  through a report before you pass it on.
+
 ## [0.1.0] - 2026-08-14
 
 ### Added
@@ -27,4 +45,5 @@ All notable changes to AgentWatch are documented in this file.
 - Rejected symbolic-link scan roots and added commit and push guards for secret material, internal
   AIDD history, and release artifact requirements.
 
+[0.1.1]: https://github.com/NomadicDaddy/agentwatch/releases/tag/v0.1.1
 [0.1.0]: https://github.com/NomadicDaddy/agentwatch/releases/tag/v0.1.0

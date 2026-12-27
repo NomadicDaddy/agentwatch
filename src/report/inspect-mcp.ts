@@ -24,6 +24,7 @@ import { remoteCapabilityRule } from '../rules/remote-capabilities.ts';
 import { remoteManifestRule } from '../rules/remote-manifest.ts';
 import { unpinnedExecutionBridgeRule } from '../rules/unpinned-execution-bridge.ts';
 import { correlateFindings } from '../scanner/finding-correlation.ts';
+import { maskEnvValues } from '../util/mask-env.ts';
 import { maskSecrets } from '../util/mask.ts';
 import { PACKAGE_VERSION } from '../version.ts';
 import { formatHuman, type ScanInventory } from './human.ts';
@@ -100,7 +101,7 @@ export async function runInspectMcp(
 	}
 	// Same-source, same-artifact correlation as `scan`: focused inspection must
 	// not bypass the critical signal combinations the orchestrator synthesizes.
-	const correlated = correlateFindings(collected);
+	const correlated = correlateFindings(maskEnvValues(collected, [artifact]));
 	const findings = sortFindings(correlated);
 
 	const inventory: ScanInventory = {

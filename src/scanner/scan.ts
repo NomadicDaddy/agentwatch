@@ -27,6 +27,7 @@ import { remoteMcpGatewayRule } from '../rules/remote-mcp-gateway.ts';
 import { triggerBasedInvocationRule } from '../rules/trigger-based-invocation.ts';
 import { unpinnedExecutionBridgeRule } from '../rules/unpinned-execution-bridge.ts';
 import { untrustedInstallSourceRule } from '../rules/untrusted-install-source.ts';
+import { maskEnvValues } from '../util/mask-env.ts';
 import { maskSecrets } from '../util/mask.ts';
 import { PACKAGE_VERSION } from '../version.ts';
 import { getSupportedAgentNames, isSupportedAgent } from './agent-registry.ts';
@@ -161,8 +162,8 @@ async function executeRules(
 		onRule?.(rule, produced.length);
 		collected.push(...produced);
 	}
-	const deduplicated = dedupeFindings(collected);
-	return sortFindings(correlateFindings(deduplicated));
+	const masked = maskEnvValues(dedupeFindings(collected), artifacts);
+	return sortFindings(correlateFindings(masked));
 }
 
 function stderrProgress(message: string): void {

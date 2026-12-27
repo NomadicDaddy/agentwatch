@@ -13,7 +13,8 @@
  *   4. Quoted/unquoted values after `token:` / `key:` / `password:` / `secret:` / `api_key:`.
  *   5. Email addresses — `u***@domain.com`.
  *   6. Sensitive filesystem paths — `.ssh/`, `.aws/`, and `.env*` files.
- *   7. Long opaque alphanumeric tokens (40+ chars) as a final catch-all.
+ *   7. Passwords and parameter values in addresses — `https://u:***@host/?key=***`.
+ *   8. Long opaque alphanumeric tokens (40+ chars) as a final catch-all.
  */
 
 /** Visible prefix length kept when masking; tuned to remain useful for debugging. */
@@ -54,6 +55,16 @@ const BEARER_REGEX = /\b(Bearer\s+)([A-Za-z0-9._-]{8,})/gi;
 const KEYED_SECRET_REGEX =
 	/(["']?(?:token|secret|password|passwd|api[_-]?key|access[_-]?token|client[_-]?secret|auth)["']?\s*[:=]\s*)(?:(["'])([^"']+)\2|([^\s,;}\]]+))/gi;
 
+/** An address with a scheme, up to the first character that can't belong to it. */
+const URL_REGEX = /\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>`]+/gi;
+
+/** The password in `scheme://user:password@host`; a port number isn't one. */
+const URL_PASSWORD_REGEX =
+	/^([^:]+:\/\/[^/?#:@[]*:)(?!\d{1,5}(?:[/?#,;:.)\]}\\]|$))(?:.+(?=@)|[^/?#@]+)/;
+
+/** The value after `?name=`, `&name=` or `#name=` in an address. */
+const URL_PARAMETER_REGEX = /([?&#;][^=&#;]+=)[^&#;]+/g;
+
 /** Email address — keeps first char of local-part and full domain. */
 const EMAIL_REGEX = /\b([A-Za-z0-9])[A-Za-z0-9._%+-]{1,}(@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
 
@@ -65,6 +76,10 @@ const ENV_FILE_REGEX = /(\.env)(\.[A-Za-z0-9_.-]+)?\b/g;
 
 /** Generic long opaque tokens (40+ alphanumerics). Last-resort catch-all. */
 const GENERIC_TOKEN_REGEX = new RegExp(`\\b([A-Za-z0-9_-]{${GENERIC_TOKEN_MIN_LENGTH},})\\b`, 'g');
+
+function maskUrl(url: string): string {
+	return url.replace(URL_PASSWORD_REGEX, '$1***').replace(URL_PARAMETER_REGEX, '$1***');
+}
 
 function maskPrefixedCredential(text: string, pattern: RegExp): string {
 	return text.replace(
@@ -82,7 +97,7 @@ function maskPrefixedCredential(text: string, pattern: RegExp): string {
  */
 export function maskSecrets(text: string): string {
 	if (!text) return text;
-	let out = text;
+	let out = text.replace(URL_REGEX, maskUrl);
 
 	out = out.replace(
 		API_KEY_REGEX,

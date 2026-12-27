@@ -72,4 +72,18 @@ describe('credential masking formats', () => {
 			expect(output).not.toContain(rawCredential);
 		}
 	});
+
+	test.each([
+		['https://a.example/v1?key=S1&x=S2#t=S3', 'https://a.example/v1?key=***&x=***#t=***'],
+		['https://user:S1@a.example/v1', 'https://user:***@a.example/v1'],
+		['https://user:1234@a.example/v1', 'https://user:***@a.example/v1'],
+		['https://user:cut-off', 'https://user:***'],
+		['postgres://user:S1@a.example:5432/db', 'postgres://user:***@a.example:5432/db'],
+		['http://localhost:8080/path', 'http://localhost:8080/path'],
+		['http://localhost:8080,', 'http://localhost:8080,'],
+		['http://[::1]:8080/path', 'http://[::1]:8080/path'],
+		['https://a.example/@scope/name', 'https://a.example/@scope/name'],
+	])('masks what an address carries: %s', (address, shown) => {
+		expect(maskSecrets(address)).toBe(shown);
+	});
 });

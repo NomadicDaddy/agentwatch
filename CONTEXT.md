@@ -140,9 +140,10 @@ Remote Manifest references are recorded with the `remote-endpoint` signal.
 
 The process of redacting likely secrets in evidence strings before display or
 serialization. Masking keeps a short prefix so the evidence stays forensically
-useful while never printing the full secret value. Masking covers prefixed API
-keys, bearer tokens, keyed secret values, emails, sensitive directory paths,
-`.env` filenames, and long opaque tokens.
+useful. Values of `env` blocks are hidden whole, before findings are combined.
+Masking also covers prefixed API keys, bearer tokens, keyed secret values, passwords
+and parameter values in addresses, emails, sensitive directory paths, `.env`
+filenames, and long opaque tokens. It goes by known forms, so it can miss a secret.
 
 ## MCP
 

@@ -23,6 +23,7 @@ import { broadToolSurfaceRule } from '../rules/broad-tool-surface.ts';
 import { credentialFileReferenceRule } from '../rules/credential-file-reference.ts';
 import { memoryContextRequestRule } from '../rules/memory-context.ts';
 import { triggerBasedInvocationRule } from '../rules/trigger-based-invocation.ts';
+import { maskEnvValues } from '../util/mask-env.ts';
 import { maskSecrets } from '../util/mask.ts';
 import { PACKAGE_VERSION } from '../version.ts';
 import { formatHuman, type ScanInventory } from './human.ts';
@@ -79,7 +80,7 @@ export async function runInspectSkill(
 	for (const rule of SKILL_RULES) {
 		collected.push(...(await rule.scan(ctx)));
 	}
-	const findings = sortFindings(collected);
+	const findings = sortFindings(maskEnvValues(collected, [artifact]));
 
 	const inventory: ScanInventory = {
 		artifactCounts: { custom: { skill: 1 } },

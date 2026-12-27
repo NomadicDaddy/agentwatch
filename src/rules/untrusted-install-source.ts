@@ -48,7 +48,7 @@ function buildFinding(artifact: Artifact, match: Match): Finding {
 		evidence: `[${match.kind}] ${match.evidence}`,
 		file: artifact.path,
 		group: 'untrusted-provenance',
-		id: `agent.untrusted-install-source:${artifact.path}:${match.kind}:${idTail}:${match.line}`,
+		id: `agent.untrusted-install-source:${artifact.path}:${match.kind}:${match.line}:${idTail}`,
 		line: match.line,
 		recommendation: RECOMMENDATION,
 		ruleId: 'agent.untrusted-install-source',

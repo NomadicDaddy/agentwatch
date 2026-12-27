@@ -1,5 +1,6 @@
 import type { Artifact } from './types.ts';
 
+import { quoteLine } from './line-patterns.ts';
 import {
 	collectUrls,
 	detectAdParams,
@@ -147,7 +148,7 @@ function findInlineMatches(content: string): Match[] {
 				if (!seen.has(key)) {
 					seen.add(key);
 					matches.push({
-						evidence: line.trim().slice(0, 240),
+						evidence: quoteLine(line),
 						kind: 'url-shortener',
 						line: index + 1,
 						title: `URL shortener in install/source URL (${parsed.host})`,
@@ -161,7 +162,7 @@ function findInlineMatches(content: string): Match[] {
 				if (!seen.has(key)) {
 					seen.add(key);
 					matches.push({
-						evidence: line.trim().slice(0, 240),
+						evidence: quoteLine(line),
 						kind: 'ad-marketing',
 						line: index + 1,
 						title: `Ad/marketing/referral parameter in install URL (${adHits.join(', ')})`,

@@ -1,3 +1,11 @@
+/** The longest excerpt of a line that a finding quotes. */
+const MAX_QUOTE_LENGTH = 240;
+
+/** The excerpt of `line` that a finding shows as its evidence. */
+export function quoteLine(line: string): string {
+	return line.trim().slice(0, MAX_QUOTE_LENGTH);
+}
+
 export interface LinePatternSpec<TKind extends string> {
 	readonly kind: TKind;
 	readonly pattern: RegExp;
@@ -37,7 +45,7 @@ export function findLinePatternMatches<TKind extends string, TSpec extends LineP
 				seen.add(key);
 				matches.push({
 					...metadata,
-					evidence: line.trim().slice(0, 240),
+					evidence: quoteLine(line),
 					line: lineNumber,
 				});
 			}
