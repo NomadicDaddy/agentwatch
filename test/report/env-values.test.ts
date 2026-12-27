@@ -65,6 +65,20 @@ describe('values of environment blocks', () => {
 		}
 	}
 
+	/** Go writes `&` as `\u0026`, and some programs write `/` as `\/`; JSON.stringify does neither. */
+	test.each([
+		['an escaped ampersand', String.raw`https://example.test/ZZ-esc-1?utm_source=x\u0026a=1`],
+		['a short link', String.raw`https://t.co/ZZ-esc-2?a=1\u0026b=2`],
+		['escaped slashes', String.raw`https:\/\/t.co\/ZZ-esc-3?a=1`],
+	])('an address with %s', (_label, address) => {
+		const content = `{"mcpServers": {"a": {"env": {\n"SOURCE_URL": "${address}"\n}}}}`;
+		for (const json of [false, true]) {
+			const output = report('scan', 'mcp.json', content, json);
+			expect(output).toContain('***');
+			expect(output).not.toContain(SECRET);
+		}
+	});
+
 	test('the names stay readable', () => {
 		const output = report('inspect-mcp', 'mcp.json', LINES, false);
 		expect(output).toContain('"DATABASE_URL": ***');

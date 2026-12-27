@@ -112,6 +112,16 @@ function maskPlainBlocks(lines: readonly string[]): string[] {
 	});
 }
 
+/** The text that `quoted`, a value with its quotation marks, stands for. */
+function unquote(quoted: string): string {
+	try {
+		return String(JSON.parse(quoted));
+	} catch {
+		// Single quotes and the escapes of other formats aren't JSON.
+		return quoted.slice(1, -1).replace(/\\(.)/g, '$1');
+	}
+}
+
 function maskFile(content: string): MaskedFile {
 	const raw = content.split('\n').map((line) => line.replace(/\r$/, ''));
 	const masked = maskPlainBlocks(maskBraceBlocks(raw.join('\n')).split('\n'));
@@ -119,13 +129,13 @@ function maskFile(content: string): MaskedFile {
 	raw.forEach((line, index) => {
 		const shown = masked[index] ?? '';
 		if (shown === line) return;
-		for (const [, , value = '', isName] of line.matchAll(QUOTED_REGEX)) {
+		for (const [, mark = '', value = '', isName] of line.matchAll(QUOTED_REGEX)) {
 			if (
 				isName === undefined &&
 				value.length >= MIN_VALUE_LENGTH &&
 				!shown.includes(value)
 			) {
-				values.add(value).add(value.replace(/\\(.)/g, '$1'));
+				values.add(value).add(unquote(`${mark}${value}${mark}`));
 			}
 		}
 	});
