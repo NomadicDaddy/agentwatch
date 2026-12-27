@@ -238,6 +238,6 @@ describe('focused inspection and explanations', () => {
 		expect(result.stdout).toContain('Copyright (c) 2026 NomadicDaddy');
 		expect(result.stdout).toContain('# Third-Party Notices');
 		expect(result.stdout).toContain('## commander@15.0.0');
-		expect(result.stdout).toContain('## zod@4.4.3');
+		expect(result.stdout).toContain('## zod@4.6.7');
 	});
 });

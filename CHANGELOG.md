@@ -14,6 +14,8 @@ All notable changes to AgentWatch are documented in this file.
 - JSON reports of 0.1.0 showed these lines by default. Text reports showed them with `--all`, and
   without it when a critical finding combined several lines.
 - If you passed on a report made with 0.1.0, look through it, and replace any key it shows.
+- Updated `zod`, which checks what a remote server answers to `probe`, to 4.6.7. Earlier versions could
+  run out of memory on oversized answers (GHSA-mrhx-c7xc-m3w5).
 
 ### Changed
 
@@ -21,6 +23,14 @@ All notable changes to AgentWatch are documented in this file.
   before the package or address.
 - The README no longer promises that secrets are never printed. Masking goes by known forms, so look
   through a report before you pass it on.
+- Updated four development packages for security advisories. They aren't part of AgentWatch.
+
+### Known issues
+
+- A secret in the path of an address outside an `env` block still shows, for example in Docker's
+  `-e NAME=https://example.com/hook/…`.
+- A key stored in an MCP file isn't reported as a finding of its own. In connector files this also
+  happens when its name has something before `API_KEY`, such as `OPENAI_API_KEY`.
 
 ## [0.1.0] - 2026-08-14
 
