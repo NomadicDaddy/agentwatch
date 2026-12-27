@@ -71,13 +71,25 @@ describe('values of environment blocks', () => {
 	});
 });
 
-test('a key in the address of a server is hidden, the address stays', () => {
-	const content = JSON.stringify(
-		{ mcpServers: { fixture: { url: 'https://mcp.example.net/sse?key=ZZ-url-1' } } },
-		null,
-		2
-	);
-	const output = report('inspect-mcp', 'mcp.json', content, true);
-	expect(output).toContain('https://mcp.example.net/sse?key=***');
-	expect(output).not.toContain(SECRET);
+const ADDRESSES = {
+	homepage: 'https://bit.ly/x?a=1&key=ZZ-homepage-1',
+	mcpServers: {
+		first: { url: 'https://mcp.example.net/sse?a=1&key=ZZ-url-1' },
+		second: { url: 'https://user:ZZ-pass-1@mcp.example.net/sse#key=ZZ-hash-1' },
+		third: { args: ['server', '--url', 'https://bit.ly/y?key=ZZ-args-1'], command: 'npx' },
+	},
+	source: 'https://mcp.example.net/x?utm_source=q&key=ZZ-source-1',
+};
+
+describe('keys in addresses outside environment blocks', () => {
+	const contents = [JSON.stringify(ADDRESSES, null, 2), JSON.stringify(ADDRESSES)];
+	test.each(contents)('are hidden, and the address stays: %#', (content) => {
+		const scanned = report('scan', 'mcp.json', content, true);
+		expect(scanned).toContain('homepage=https://bit.ly/x?a=***&key=***');
+		expect(scanned).not.toContain(SECRET);
+
+		const inspected = report('inspect-mcp', 'mcp.json', content, true);
+		expect(inspected).toContain('https://mcp.example.net/sse?a=***&key=***');
+		expect(inspected).not.toContain(SECRET);
+	});
 });

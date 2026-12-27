@@ -144,7 +144,7 @@ and unusually high tool counts.
 - **Read-only** — Never writes, executes, or modifies anything
 - **Network access is opt-in** — `scan`, `inspect-skill`, `inspect-mcp`, and `explain` never touch the network. Only `probe <url>` contacts the URL the user passes, and only to enumerate the server's declared surface — never to invoke a tool
 - **No cloud upload** — Scan and probe results stay on your machine
-- **Credential masking** — Known kinds of keys, every value in an `env` block, and passwords and parameter values in addresses are hidden. Still look through a report before you pass it on
+- **Credential masking** — Known kinds of keys, every value in an `env` block, and in an address the password and the values after `?name=` are hidden. A secret in the path of an address, such as `/hook/…`, isn't recognized. Still look through a report before you pass it on
 - **Agent-linked boundary** — Only scans paths related to AI agents, not broad workstation surfaces
 
 ## Development

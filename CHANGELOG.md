@@ -11,6 +11,8 @@ All notable changes to AgentWatch are documented in this file.
 - Reports hide passwords and parameter values in every address, such as the key in
   `https://example.com/mcp?key=…`. Version 0.1.0 printed most of these in full, and JSON reports
   also repeated some addresses in a finding's `id`.
+- JSON reports of 0.1.0 showed these lines by default. Text reports showed them with `--all`, and
+  without it when a critical finding combined several lines.
 - If you passed on a report made with 0.1.0, look through it, and replace any key it shows.
 
 ### Changed
